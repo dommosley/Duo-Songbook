@@ -57,6 +57,11 @@ main{flex:1;min-height:0;display:flex}
 .starmark{color:var(--warn)}
 .sortcount{width:100%;font-size:13px;color:var(--warn);font-weight:600;margin-top:8px}
 .libcol .sortcount{margin:-2px 0 8px}
+@keyframes beat{0%{background:#4a3608;border-color:var(--warn)}30%,100%{background:#111318;border-color:#22262f}}
+@keyframes beatdot{0%{opacity:1;transform:scale(1.25)}30%,100%{opacity:.15;transform:scale(1)}}
+.bpmtile.flash{animation:beat var(--beat) linear infinite}
+.beatdot{display:none;width:9px;height:9px;border-radius:50%;background:var(--warn);margin-left:6px;vertical-align:middle}
+.bpmtile.flash .beatdot{display:inline-block;animation:beatdot var(--beat) linear infinite}
 .sortbar{display:flex;gap:4px;width:100%;margin:8px 0 0}
 .libcol .sortbar{margin:0 0 8px}
 .sortbar button{flex:1;min-height:34px;padding:4px 8px;font-size:13px;font-weight:600;background:transparent;color:var(--muted)}
