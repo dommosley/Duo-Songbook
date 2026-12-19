@@ -71,7 +71,9 @@ main{flex:1;min-height:0;display:flex}
 .bpmtile.flash .beatdot{display:inline-block;animation:beatdot var(--beat) linear infinite}
 .sortbar{display:flex;gap:4px;width:100%;margin:8px 0 0}
 .libcol .sortbar{margin:0 0 8px}
-.sortbar button{flex:1 1 0;min-width:0;min-height:34px;padding:4px 3px;white-space:nowrap;font-size:13px;font-weight:600;background:transparent;color:var(--muted)}
+.sortbar.sortbar2{margin-top:4px}.libcol .sortbar:has(+.sortbar2){margin-bottom:0}
+.sortbar2 .hotelmark{color:inherit;vertical-align:-0.18em;font-size:16px}.sortbar2 button.on .hotelmark{color:#a78bfa}
+.sortbar button{flex:1 1 0;min-width:0;min-height:34px;padding:4px 8px;white-space:nowrap;font-size:13px;font-weight:600;background:transparent;color:var(--muted)}
 .sortbar button.on{background:var(--panel2);color:var(--text);border-color:#3a4150}
 
 .list-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}

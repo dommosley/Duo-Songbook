@@ -22659,19 +22659,22 @@ var bh = (n, e = "") =>
     (n.starred ? '<span class="starmark">\u2605</span> ' : "") +
     (n.hotel ? `<span class="hotelmark">${bedSvg}</span> ` : "");
 function Bg() {
-  return `<div class="sortbar">${[
+  let sb = (l) =>
+    l
+      .map(
+        ([n, e]) =>
+          `<button class="${y.sort === n ? "on" : ""}" data-act="sort" data-s="${n}">${e}</button>`,
+      )
+      .join("");
+  return `<div class="sortbar">${sb([
     ["az", "A\u2013Z"],
     ["bpm", "BPM"],
     ["key", "Key"],
     ["recent", "Recent"],
-    ["starred", "Apr\xE8s"],
-    ["hotel", "Hotel"],
-  ]
-    .map(
-      ([n, e]) =>
-        `<button class="${y.sort === n ? "on" : ""}" data-act="sort" data-s="${n}">${e}</button>`,
-    )
-    .join("")}</div>${
+  ])}</div><div class="sortbar sortbar2">${sb([
+    ["starred", "\u2605 Apr\xE8s"],
+    ["hotel", `<span class="hotelmark">${bedSvg}</span> Hotel`],
+  ])}</div>${
     y.sort === "starred" || y.sort === "hotel"
       ? (() => {
           let h = y.sort === "hotel",
