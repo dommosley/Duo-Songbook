@@ -22987,7 +22987,7 @@ function VE() {
     e = !Se(n.id),
     t = (r, i, s) =>
       `<option value="${U(r)}" ${String(s) === String(r) ? "selected" : ""}>${U(i)}</option>`;
-  return `<h1 class="h-title" style="font-size:24px;margin-bottom:18px">${e ? "New song" : "Edit song"}</h1>
+  return `<h1 class="h-title" style="font-size:24px;margin-bottom:${y.gigReturn || y.setReturn ? 4 : 18}px">${e ? "New song" : "Edit song"}</h1>${y.gigReturn ? `<p class="sub" style="margin:0 0 16px">From gig view${y.gigReturn.name ? ": " + U(y.gigReturn.name) : ""}. Saving takes you straight back to this song in the set.</p>` : y.setReturn ? '<p class="sub" style="margin:0 0 16px">Saving takes you back to the setlist.</p>' : ""}
   <div class="grid2">
     <div class="wide"><label>Song</label><input data-f="title" autocapitalize="words" value="${U(n.title)}" placeholder="e.g. Dreams"></div>
     <div class="wide"><label>Artist</label><input data-f="artist" autocapitalize="words" value="${U(n.artist)}" placeholder="e.g. Fleetwood Mac"></div>
@@ -23035,7 +23035,7 @@ function VE() {
   <label>Lyrics <span style="text-transform:none;letter-spacing:0;font-weight:400">(leave a blank line between verses. A line like <b>Chorus:</b> at the start of a verse becomes a heading)</span></label>
   <textarea class="lyr-edit" data-f="lyrics" rows="10" placeholder="Paste or type the lyrics">${U(n.lyrics || "")}</textarea>
   <div class="toolbar">
-    <button class="primary" data-act="save-song">Save song</button><button data-act="cancel-edit">Cancel</button>
+    <button class="primary" data-act="save-song">${y.gigReturn ? "Save and back to gig" : y.setReturn ? "Save and back to set" : "Save song"}</button><button data-act="cancel-edit">${y.gigReturn ? "Back to gig" : y.setReturn ? "Back to set" : "Cancel"}</button>
     ${e ? "" : `<button class="danger ${y.armed === "del-song" ? "armed" : ""}" data-act="del-song" style="margin-left:auto">${y.armed === "del-song" ? "Tap again to delete" : "Delete song"}</button>`}
   </div>
   <datalist id="keys">${AE.map((r) => `<option value="${r}">`).join("")}</datalist>
@@ -23147,7 +23147,7 @@ function FE() {
   return (
     e.forEach((s, o) => {
       let c = Se(s);
-      i += `<div class="setrow dragrow"><div class="grip" aria-label="Drag to reorder" title="Drag to reorder">\u2630</div><div class="num">${o + 1}</div><div style="min-width:0"><div style="font-weight:600">${U(c.title)}</div><div class="sub">${U(c.artist || "")}</div></div><button class="danger" data-act="set-rm" data-i="${o}" aria-label="Remove">\u2715</button></div>`;
+      i += `<div class="setrow dragrow"><div class="grip" aria-label="Drag to reorder" title="Drag to reorder">\u2630</div><div class="num">${o + 1}</div><div style="min-width:0"><div style="font-weight:600">${U(c.title)}</div><div class="sub">${U(c.artist || "")}</div></div><button data-act="set-edit" data-id="${s}" aria-label="Edit song">\u270E</button><button class="danger" data-act="set-rm" data-i="${o}" aria-label="Remove">\u2715</button></div>`;
     }),
     `<div class="setgrid">
   <div class="setcol">
@@ -23222,6 +23222,35 @@ function Lg(n, e, t) {
         })
         .catch(() => {});
   } catch {}
+}
+function startEdit(id) {
+  ((y.view = "songs"), (y.selSong = id), (y.editing = Te(Se(id))));
+  let o = y.editing;
+  ((o.sections = o.sections || []),
+    (o.keySound =
+      o.keyOv && o.keyOv.idx != null
+        ? we(o.keyOv.idx + (+o.capo || 0)) + "|" + (o.keyOv.minor ? 1 : 0)
+        : ""),
+    Be(),
+    window.scrollTo(0, 0));
+}
+function afterEdit(gone) {
+  let g = y.gigReturn,
+    st = y.setReturn;
+  ((y.gigReturn = null), (y.setReturn = null), (y.editing = null), (y.armed = null));
+  if (g) {
+    gone && ((g.ids = g.ids.filter((x) => x !== gone)), (g.idx = Math.min(g.idx, g.ids.length - 1)));
+    ((y.view = g.view || "songs"), (y.selSet = g.selSet), g.view === "songs" || (y.selSong = g.selSong));
+    if (g.ids.length) {
+      (Be(), Lg(g.ids, g.idx, g.name));
+      return;
+    }
+  }
+  if (st) {
+    ((y.view = "sets"), (y.selSet = st), Be());
+    return;
+  }
+  Be();
 }
 function Sh() {
   ((y.gig = null), ne("#gig").classList.add("hidden"));
@@ -23531,6 +23560,7 @@ function Wt() {
     c = r ? Hg(t, r) : [];
   ((n.innerHTML = `<div class="g-top">
     <button data-act="gig-exit">\u2715 Exit</button>
+    <button data-act="gig-edit">\u270E Edit</button>
     <button class="g-pos" data-act="gig-jump">${e.idx + 1} / ${e.ids.length}${e.name ? " \xB7 " + U(e.name) : ""} \u25BE</button>
     ${duoView === "lyrics" ? '<span style="flex:1"></span>' : Jg(t, !0)}
     ${vSeg()}
@@ -23604,14 +23634,16 @@ document.addEventListener("click", (n) => {
         window.scrollTo(0, 0));
       break;
     case "view":
-      ((y.view = e.dataset.view),
+      ((y.gigReturn = null),
+        (y.setReturn = null),
+        (y.view = e.dataset.view),
         (y.editing = null),
         (y.bankDraft = null),
         Be());
       break;
     case "pick-song":
       if (y.editing && !qE()) return;
-      ((y.editing = null), (y.selSong = r), (y.armed = null), Be());
+      ((y.gigReturn = null), (y.setReturn = null), (y.editing = null), (y.selSong = r), (y.armed = null), Be());
       break;
     case "new-song":
       ((y.view = "songs"),
@@ -23634,7 +23666,7 @@ document.addEventListener("click", (n) => {
       break;
     }
     case "cancel-edit":
-      ((y.editing = null), (y.armed = null), ge());
+      y.gigReturn || y.setReturn ? afterEdit() : ((y.editing = null), (y.armed = null), ge());
       break;
     case "save-song": {
       if (!s.title.trim()) {
@@ -23665,7 +23697,10 @@ document.addEventListener("click", (n) => {
           .map((c) => ({ name: c.name || "", chords: c.chords || "" }))));
       let o = Te(s);
       ma(o).then((c) => {
-        c && ((y.selSong = o.id), (y.editing = null), te("Saved"), Be());
+        c &&
+          ((y.selSong = o.id),
+          te("Saved"),
+          y.gigReturn || y.setReturn ? afterEdit() : ((y.editing = null), Be()));
       });
       break;
     }
@@ -23675,10 +23710,9 @@ document.addEventListener("click", (n) => {
         Zi("songs/" + o, () => Ue.collection("songs").doc(o).delete()).then(
           (c) => {
             c &&
-              ((y.editing = null),
-              (y.selSong = null),
+              ((y.selSong = null),
               te("Song deleted"),
-              Be());
+              y.gigReturn || y.setReturn ? afterEdit(o) : ((y.editing = null), Be()));
           },
         );
       }
@@ -23789,6 +23823,16 @@ document.addEventListener("click", (n) => {
       break;
     case "gig-exit":
       Sh();
+      break;
+    case "gig-edit": {
+      let g = y.gig;
+      if (!g) break;
+      let id = g.ids[g.idx];
+      ((y.gigReturn = { ids: [...g.ids], idx: g.idx, name: g.name, view: y.view, selSet: y.selSet, selSong: y.selSong }), Sh(), startEdit(id));
+      break;
+    }
+    case "set-edit":
+      ((y.setReturn = y.selSet), startEdit(r));
       break;
     case "gig-next":
       ts(1);
