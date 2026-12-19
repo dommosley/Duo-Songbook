@@ -23022,9 +23022,9 @@ function VE() {
     )
     .join("")}
   <div class="row" style="margin:6px 0 18px">${["Throughout", "Intro", "Verse", "Pre-Chorus", "Chorus", "Bridge", "Outro"].map((r) => `<button class="chip" data-act="sec-add" data-n="${r}">+ ${r}</button>`).join("")}<button class="chip" data-act="sec-add" data-n="">+ Other</button></div>
+  <label>Notes</label><textarea data-f="notes" placeholder="Arrangement, cues, who starts, endings\u2026">${U(n.notes)}</textarea>
   <label>Lyrics <span style="text-transform:none;letter-spacing:0;font-weight:400">(leave a blank line between verses. A line like <b>Chorus:</b> at the start of a verse becomes a heading)</span></label>
   <textarea class="lyr-edit" data-f="lyrics" rows="10" placeholder="Paste or type the lyrics">${U(n.lyrics || "")}</textarea>
-  <label>Notes</label><textarea data-f="notes" placeholder="Arrangement, cues, who starts, endings\u2026">${U(n.notes)}</textarea>
   <div class="toolbar">
     <button class="primary" data-act="save-song">Save song</button><button data-act="cancel-edit">Cancel</button>
     ${e ? "" : `<button class="danger ${y.armed === "del-song" ? "armed" : ""}" data-act="del-song" style="margin-left:auto">${y.armed === "del-song" ? "Tap again to delete" : "Delete song"}</button>`}
