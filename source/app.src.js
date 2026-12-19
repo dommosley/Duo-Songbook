@@ -23134,7 +23134,7 @@ function FE() {
   if (y.paste) return ME();
   let n = Dn(y.selSet);
   if (!n)
-    return `<div class="empty"><h2>${y.sets.length ? "Pick a setlist" : "No setlists yet"}</h2>Build a set for each gig, then play it in gig view.<br>Capo, RC-300 and SPD-SX kit changes between songs are flagged as you build.</div>`;
+    return `<div class="empty"><h2>${y.sets.length ? "Pick a setlist" : "No setlists yet"}</h2>Build a set for each gig, then play it in gig view.<br>Capo, RC-300 and SPD-SX kit changes between songs are flagged in gig view.</div>`;
   let e = (n.songIds || []).filter(Se),
     t = y.setQ.toLowerCase(),
     r = es().filter(
@@ -23147,13 +23147,7 @@ function FE() {
   return (
     e.forEach((s, o) => {
       let c = Se(s);
-      if (o > 0) {
-        let u = Hg(Se(e[o - 1]), c);
-        u.length &&
-          (i += `<div class="change">${u.map((h) => `<span class="warn">${U(h)}</span>`).join("")}</div>`);
-      }
-      i += `<div class="setrow"><div class="num">${o + 1}</div><div style="min-width:0"><div style="font-weight:600">${Ah(c)}${U(c.title)}</div><div class="sub">${U([_a(c), +c.capo ? "Capo " + c.capo : "", zg(c.memory), c.kit ? "Kit " + c.kit : "", c.bass ? "Bass: " + c.bass : ""].filter(Boolean).join(" \xB7 "))}</div></div>
-    <button data-act="set-up" data-i="${o}" ${o ? "" : "disabled"} aria-label="Move up">\u2191</button><button data-act="set-down" data-i="${o}" ${o < e.length - 1 ? "" : "disabled"} aria-label="Move down">\u2193</button><button class="danger" data-act="set-rm" data-i="${o}" aria-label="Remove">\u2715</button></div>`;
+      i += `<div class="setrow dragrow"><div class="grip" aria-label="Drag to reorder" title="Drag to reorder">\u2630</div><div class="num">${o + 1}</div><div style="min-width:0"><div style="font-weight:600">${U(c.title)}</div><div class="sub">${U(c.artist || "")}</div></div><button class="danger" data-act="set-rm" data-i="${o}" aria-label="Remove">\u2715</button></div>`;
     }),
     `<div class="setgrid">
   <div class="setcol">
@@ -23161,7 +23155,7 @@ function FE() {
       <div style="flex:1;min-width:0"><label>Set name</label><input id="set-name" value="${U(n.name || "")}" placeholder="e.g. Hotel Alpina, night 1"></div>
       <button class="primary" data-act="gig-set" ${e.length ? "" : "disabled"} style="white-space:nowrap">Play set \u25B8</button>
     </div>
-    ${i || '<div class="sub" style="margin-bottom:12px">No songs in this set yet. Tap songs in your songbook to add them.</div>'}
+    ${i ? `<div class="setrows">${i}</div><div class="sub" style="margin-top:6px">Drag \u2630 to reorder.</div>` : '<div class="sub" style="margin-bottom:12px">No songs in this set yet. Tap songs in your songbook to add them.</div>'}
     <div class="toolbar" style="margin-top:22px"><button data-act="set-dup">Duplicate set</button><button class="danger ${y.armed === "del-set" ? "armed" : ""}" data-act="del-set">${y.armed === "del-set" ? "Tap again to delete" : "Delete set"}</button></div>
   </div>
   <div class="libcol">
@@ -23173,7 +23167,7 @@ function FE() {
         ? r
             .map((s) => {
               let o = e.includes(s.id);
-              return `<div class="item ${o ? "in" : ""}" data-act="set-add" data-id="${s.id}">${bh(s)}<div class="grow"><div class="t">${U(s.title)}</div><div class="a">${U(_a(s))}</div></div>${o ? '<span class="pill">\u2713 in set</span>' : '<span class="pill add">+ add</span>'}</div>`;
+              return `<div class="item ${o ? "in" : ""}" data-act="set-add" data-id="${s.id}">${bh(s)}<div class="grow"><div class="t">${U(s.title)}</div><div class="a">${U(s.artist || "")}</div></div>${o ? '<span class="pill">\u2713 in set</span>' : '<span class="pill add">+ add</span>'}</div>`;
             })
             .join("")
         : `<div class="empty" style="margin:30px 0">${y.songs.length ? "No matches" : "No songs yet"}</div>`
@@ -23286,6 +23280,79 @@ function Zg() {
 }
 window.addEventListener("resize", () => {
   y.gig && (duoView === "lyrics" ? fitLyr() : Zg());
+});
+document.addEventListener("pointerdown", (ev) => {
+  let g = ev.target.closest && ev.target.closest(".grip");
+  if (!g) return;
+  let row = g.closest(".setrow"),
+    wrap = row && row.parentElement;
+  if (!wrap) return;
+  ev.preventDefault();
+  let rows = [...wrap.querySelectorAll(".setrow")],
+    from = rows.indexOf(row),
+    rects = rows.map((r) => r.getBoundingClientRect()),
+    gap = rects.length > 1 ? rects[1].top - rects[0].bottom : 8,
+    h = rects[from].height + gap,
+    sc = (() => {
+      for (let el = wrap.parentElement; el; el = el.parentElement) {
+        let o = getComputedStyle(el).overflowY;
+        if ((o === "auto" || o === "scroll") && el.scrollHeight > el.clientHeight) return el;
+      }
+      return document.scrollingElement;
+    })(),
+    s0 = sc.scrollTop,
+    y0 = ev.clientY,
+    yNow = y0,
+    to = from,
+    live = !0;
+  try {
+    g.setPointerCapture(ev.pointerId);
+  } catch {}
+  row.classList.add("dragging");
+  wrap.classList.add("is-dragging");
+  let place = () => {
+      let dy = yNow - y0 + (sc.scrollTop - s0),
+        mid = rects[from].top + rects[from].height / 2 + dy;
+      row.style.transform = `translateY(${dy}px)`;
+      to = 0;
+      rects.forEach((r, i) => {
+        i !== from && r.top + r.height / 2 < mid && to++;
+      });
+      rows.forEach((r, i) => {
+        if (i === from) return;
+        let sh = from < to && i > from && i <= to ? -h : to < from && i >= to && i < from ? h : 0;
+        r.style.transform = sh ? `translateY(${sh}px)` : "";
+      });
+    },
+    tick = () => {
+      if (!live) return;
+      let b = sc === document.scrollingElement ? { top: 0, bottom: innerHeight } : sc.getBoundingClientRect();
+      yNow < b.top + 60 ? (sc.scrollTop -= 12) : yNow > b.bottom - 60 && (sc.scrollTop += 12);
+      place();
+      requestAnimationFrame(tick);
+    },
+    mv = (e) => {
+      yNow = e.clientY;
+    },
+    up = () => {
+      live = !1;
+      document.removeEventListener("pointermove", mv);
+      document.removeEventListener("pointerup", up);
+      document.removeEventListener("pointercancel", up);
+      rows.forEach((r) => (r.style.transform = ""));
+      row.classList.remove("dragging");
+      wrap.classList.remove("is-dragging");
+      if (to !== from) {
+        let o = Te(Dn(y.selSet)),
+          c = (o.songIds || []).filter(Se),
+          [m] = c.splice(from, 1);
+        (c.splice(to, 0, m), (o.songIds = c), kn(o));
+      }
+    };
+  document.addEventListener("pointermove", mv);
+  document.addEventListener("pointerup", up);
+  document.addEventListener("pointercancel", up);
+  requestAnimationFrame(tick);
 });
 var duoView = "chords";
 try {
