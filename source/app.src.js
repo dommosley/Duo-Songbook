@@ -22959,7 +22959,7 @@ function xE() {
     <div class="row"><button data-act="edit-song">Edit</button><button class="primary" data-act="gig-song" data-id="${n.id}">Gig view</button></div></div>
   <div class="tiles">${NE(n, e)}</div>
   <div class="row" style="margin:2px 0 14px">${vSeg()}</div>
-  ${Vw === "lyrics" ? ((n.lyrics || "").trim() ? lyrHtml(n.lyrics, "lyrics-view") : '<div class="sub">No lyrics yet. Add them with Edit, or import them in Settings.</div>') : Jg(n, !1) + ((n.sections || []).length ? `<div class="sections">${n.sections.map((r) => `<div class="sec"><div class="n">${U(r.name || "Section")}</div><div class="c">${Wg(Kg(n, r, e))}</div></div>`).join("")}</div>` : '<div class="sub">No chords yet.</div>')}
+  ${duoView === "lyrics" ? ((n.lyrics || "").trim() ? lyrHtml(n.lyrics, "lyrics-view") : '<div class="sub">No lyrics yet. Add them with Edit, or import them in Settings.</div>') : Jg(n, !1) + ((n.sections || []).length ? `<div class="sections">${n.sections.map((r) => `<div class="sec"><div class="n">${U(r.name || "Section")}</div><div class="c">${Wg(Kg(n, r, e))}</div></div>`).join("")}</div>` : '<div class="sub">No chords yet.</div>')}
   ${n.notes ? `<div class="notes">${U(n.notes)}</div>` : ""}
   <div class="toolbar" style="margin-top:22px">
     <select data-act="add-to-set" data-id="${n.id}" style="max-width:320px"><option value="">Add to setlist\u2026</option>${y.sets.map((r) => `<option value="${r.id}">${U(r.name || "Untitled set")}</option>`).join("")}</select>
@@ -23285,7 +23285,7 @@ function Zg() {
   u(f.cols);
 }
 window.addEventListener("resize", () => {
-  y.gig && (Vw === "lyrics" ? fitLyr() : Zg());
+  y.gig && (duoView === "lyrics" ? fitLyr() : Zg());
 });
 var duoView = "chords";
 try {
