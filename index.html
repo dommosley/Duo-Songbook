@@ -55,6 +55,13 @@ main{flex:1;min-height:0;display:flex}
 .star.on{color:var(--warn)}
 .star.big{font-size:30px;min-height:44px;margin-top:-2px}
 .starmark{color:var(--warn)}
+.flags{display:inline-flex;align-items:center;flex:none}
+.hotel{background:transparent;border:0;min-height:40px;min-width:34px;padding:0 4px;font-size:25px;line-height:1;color:#5a6272;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.hotel:hover{color:var(--muted)}
+.hotel .fillme{fill:none}
+.hotel.on{color:#a78bfa}.hotel.on .fillme{fill:currentColor}
+.hotel.big{font-size:28px;min-height:44px}
+.hotelmark{color:#a78bfa;display:inline-flex;vertical-align:-0.12em}.hotelmark .fillme{fill:currentColor}
 .sortcount{width:100%;font-size:13px;color:var(--warn);font-weight:600;margin-top:8px}
 .libcol .sortcount{margin:-2px 0 8px}
 @keyframes beat{0%{background:#4a3608;border-color:var(--warn)}30%,100%{background:#111318;border-color:#22262f}}
@@ -64,7 +71,7 @@ main{flex:1;min-height:0;display:flex}
 .bpmtile.flash .beatdot{display:inline-block;animation:beatdot var(--beat) linear infinite}
 .sortbar{display:flex;gap:4px;width:100%;margin:8px 0 0}
 .libcol .sortbar{margin:0 0 8px}
-.sortbar button{flex:1;min-height:34px;padding:4px 8px;font-size:13px;font-weight:600;background:transparent;color:var(--muted)}
+.sortbar button{flex:1 1 0;min-width:0;min-height:34px;padding:4px 3px;white-space:nowrap;font-size:13px;font-weight:600;background:transparent;color:var(--muted)}
 .sortbar button.on{background:var(--panel2);color:var(--text);border-color:#3a4150}
 
 .list-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}

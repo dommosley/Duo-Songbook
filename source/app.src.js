@@ -22634,6 +22634,7 @@ function es(n) {
   n = n || y.sort;
   let e = [...y.songs];
   if (n === "starred") return e.filter((t) => t.starred).sort(Ji);
+  if (n === "hotel") return e.filter((t) => t.hotel).sort(Ji);
   if (n === "recent")
     return e.sort(
       (t, r) =>
@@ -22651,26 +22652,31 @@ function es(n) {
   }
   return e.sort(Ji);
 }
+var bedSvg = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path class="fillme" d="M3 12.5h18V17H3z"/><path class="fillme" d="M5.5 9.5h5v3h-5z"/><path d="M3 6v13M21 12v7M3 17h18M3 12.5h18M5.5 12.5v-3h5v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var bh = (n, e = "") =>
-    `<button class="star ${n.starred ? "on" : ""} ${e}" data-act="star" data-id="${n.id}" aria-label="${n.starred ? "Unstar" : "Star"}">${n.starred ? "\u2605" : "\u2606"}</button>`,
-  Ah = (n) => (n.starred ? '<span class="starmark">\u2605</span> ' : "");
+    `<span class="flags ${e}"><button class="star ${n.starred ? "on" : ""} ${e}" data-act="star" data-id="${n.id}" aria-label="${n.starred ? "Remove from Apr\xE8s" : "Add to Apr\xE8s"}" title="Apr\xE8s">${n.starred ? "\u2605" : "\u2606"}</button><button class="hotel ${n.hotel ? "on" : ""} ${e}" data-act="hotel" data-id="${n.id}" aria-label="${n.hotel ? "Remove from Hotel" : "Add to Hotel"}" title="Hotel">${bedSvg}</button></span>`,
+  Ah = (n) =>
+    (n.starred ? '<span class="starmark">\u2605</span> ' : "") +
+    (n.hotel ? `<span class="hotelmark">${bedSvg}</span> ` : "");
 function Bg() {
   return `<div class="sortbar">${[
     ["az", "A\u2013Z"],
     ["bpm", "BPM"],
     ["key", "Key"],
     ["recent", "Recent"],
-    ["starred", "Starred"],
+    ["starred", "Apr\xE8s"],
+    ["hotel", "Hotel"],
   ]
     .map(
       ([n, e]) =>
         `<button class="${y.sort === n ? "on" : ""}" data-act="sort" data-s="${n}">${e}</button>`,
     )
     .join("")}</div>${
-    y.sort === "starred"
+    y.sort === "starred" || y.sort === "hotel"
       ? (() => {
-          let n = y.songs.filter((e) => e.starred).length;
-          return `<div class="sortcount">${n} starred song${n === 1 ? "" : "s"}</div>`;
+          let h = y.sort === "hotel",
+            n = y.songs.filter((e) => (h ? e.hotel : e.starred)).length;
+          return `<div class="sortcount">${n} ${h ? "Hotel" : "Apr\xE8s"} song${n === 1 ? "" : "s"}</div>`;
         })()
       : ""
   }`;
@@ -22860,7 +22866,7 @@ function ns() {
 ${+s.capo ? `<span class="pill capo">C${+s.capo}</span>` : ""}</div>`,
             )
             .join("")
-        : `<div class="empty" style="margin-top:40px">${y.sort === "starred" && !e ? "No starred songs yet. Tap \u2606 next to a song to star it." : y.songs.length ? "No matches" : "No songs yet"}</div>`));
+        : `<div class="empty" style="margin-top:40px">${y.sort === "starred" && !e ? "No Apr\xE8s songs yet. Tap \u2606 next to a song to add it." : y.sort === "hotel" && !e ? "No Hotel songs yet. Tap the bed icon next to a song to add it." : y.songs.length ? "No matches" : "No songs yet"}</div>`));
   } else {
     let e = ne("#list .list-head");
     ((e.dataset.v = "sets"),
@@ -23506,7 +23512,14 @@ document.addEventListener("click", (n) => {
       let o = Se(r);
       if (!o) break;
       let c = !o.starred;
-      (ma({ ...Te(o), starred: c }), te(c ? "Starred" : "Unstarred"));
+      (ma({ ...Te(o), starred: c }), te(c ? "Added to Apr\xE8s" : "Removed from Apr\xE8s"));
+      break;
+    }
+    case "hotel": {
+      let o = Se(r);
+      if (!o) break;
+      let c = !o.hotel;
+      (ma({ ...Te(o), hotel: c }), te(c ? "Added to Hotel" : "Removed from Hotel"));
       break;
     }
     case "sort":
@@ -23560,7 +23573,7 @@ document.addEventListener("click", (n) => {
       }
       {
         let c = Se(s.id);
-        c && (s.starred = !!c.starred);
+        c && ((s.starred = !!c.starred), (s.hotel = !!c.hotel));
       }
       if (
         ((s.title = s.title.trim()),
