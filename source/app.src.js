@@ -23153,10 +23153,11 @@ function FE() {
   <div class="setcol">
     <div class="row" style="align-items:end;margin-bottom:14px;flex-wrap:nowrap">
       <div style="flex:1;min-width:0"><label>Set name</label><input id="set-name" value="${U(n.name || "")}" placeholder="e.g. Hotel Alpina, night 1"></div>
+      <button data-act="set-dup" style="white-space:nowrap" title="Make a copy of this setlist">\u29C9 Copy</button>
       <button class="primary" data-act="gig-set" ${e.length ? "" : "disabled"} style="white-space:nowrap">Play set \u25B8</button>
     </div>
     ${i ? `<div class="setrows">${i}</div><div class="sub" style="margin-top:6px">Drag \u2630 to reorder.</div>` : '<div class="sub" style="margin-bottom:12px">No songs in this set yet. Tap songs in your songbook to add them.</div>'}
-    <div class="toolbar" style="margin-top:22px"><button data-act="set-dup">Duplicate set</button><button class="danger ${y.armed === "del-set" ? "armed" : ""}" data-act="del-set">${y.armed === "del-set" ? "Tap again to delete" : "Delete set"}</button></div>
+    <div class="toolbar" style="margin-top:22px"><button data-act="set-dup">\u29C9 Make a copy</button><button data-act="set-text">Copy as text</button><button class="danger ${y.armed === "del-set" ? "armed" : ""}" data-act="del-set">${y.armed === "del-set" ? "Tap again to delete" : "Delete set"}</button></div>
   </div>
   <div class="libcol">
     <label>Add songs <span style="text-transform:none;letter-spacing:0;font-weight:400">(tap to add)</span></label>
@@ -23222,6 +23223,15 @@ function Lg(n, e, t) {
         })
         .catch(() => {});
   } catch {}
+}
+function fallbackCopy(t) {
+  let a = document.createElement("textarea");
+  ((a.value = t), (a.style.position = "fixed"), (a.style.opacity = "0"), document.body.appendChild(a), a.select());
+  let ok = !1;
+  try {
+    ok = document.execCommand("copy");
+  } catch {}
+  return (a.remove(), ok);
 }
 function startEdit(id) {
   ((y.view = "songs"), (y.selSong = id), (y.editing = Te(Se(id))));
@@ -23912,10 +23922,41 @@ document.addEventListener("click", (n) => {
         kn(o));
       break;
     }
+    case "set-text": {
+      let o = Dn(y.selSet);
+      if (!o) break;
+      let txt =
+        (o.name || "Setlist") +
+        "\n\n" +
+        (o.songIds || [])
+          .filter(Se)
+          .map((id, k) => {
+            let c = Se(id);
+            return k + 1 + ". " + c.title + (c.artist ? " - " + c.artist : "");
+          })
+          .join("\n");
+      let done = () => te("Setlist copied. Paste it into a message or note");
+      navigator.clipboard && navigator.clipboard.writeText
+        ? navigator.clipboard.writeText(txt).then(done, () => {
+            fallbackCopy(txt) ? done() : te("Couldn't copy on this device");
+          })
+        : fallbackCopy(txt)
+          ? done()
+          : te("Couldn't copy on this device");
+      break;
+    }
     case "set-dup": {
       let o = Te(Dn(y.selSet)),
         c = { ...o, id: Rr("sets"), name: (o.name || "Set") + " (copy)" };
-      ((y.selSet = c.id), kn(c));
+      ((y.selSet = c.id),
+        kn(c),
+        te("Copy made. Rename it at the top"),
+        setTimeout(() => {
+          let p = ne("#pane");
+          (p && (p.scrollTop = 0), window.scrollTo(0, 0));
+          let i = ne("#set-name");
+          i && (i.focus(), i.select());
+        }, 150));
       break;
     }
     case "del-set":
